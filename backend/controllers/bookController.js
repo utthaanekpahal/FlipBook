@@ -1,5 +1,6 @@
 import Book from "../models/Book.js";
-
+import cloudinary from "../config/Cloudinary.js";
+import fs from "fs";
 // =========================
 // GET ALL BOOKS
 // =========================
@@ -45,10 +46,27 @@ export const uploadBooks = async (req, res) => {
       });
     }
 
-    const pdfUrl = `/uploads/${req.files.file[0].filename}`;
-    const imageUrl = req.files?.img?.[0]
-      ? `/uploads/${req.files.img[0].filename}`
-      : "";
+    const pdfFile = req.files.file[0];
+    const imgFile = req.files?.img?.[0];
+
+    // 🔥 Upload PDF to Cloudinary
+    const pdfUpload = await cloudinary.uploader.upload(pdfFile.path, {
+      resource_type: "raw",
+      folder: "flipbook/pdfs",
+    });
+
+    // 🔥 Upload Image (optional)
+    let imageUrl = "";
+    if (imgFile) {
+      const imgUpload = await cloudinary.uploader.upload(imgFile.path, {
+        folder: "flipbook/images",
+      });
+      imageUrl = imgUpload.secure_url;
+    }
+
+    // ❌ optional cleanup (important on servers)
+    fs.unlinkSync(pdfFile.path);
+    if (imgFile) fs.unlinkSync(imgFile.path);
 
     const newBook = new Book({
       title,
@@ -57,7 +75,10 @@ export const uploadBooks = async (req, res) => {
       className,
       subject,
       type,
-      fileUrl: pdfUrl,
+
+      // 🔥 FINAL FIX HERE
+      fileUrl: pdfUpload.secure_url,
+
       img: imageUrl,
     });
 
@@ -69,7 +90,7 @@ export const uploadBooks = async (req, res) => {
     });
 
   } catch (err) {
-    console.error(err);
+    console.error("UPLOAD ERROR:", err);
 
     return res.status(500).json({
       success: false,
