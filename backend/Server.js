@@ -1,8 +1,11 @@
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
+import path from "path";
+import { fileURLToPath } from "url";
 
 import connectDB from "./config/db.js";
+
 import bookRoutes from "./routes/bookRoutes.js";
 import ticketRoutes from "./routes/ticketRoutes.js";
 import visitRoutes from "./routes/visitRoutes.js";
@@ -11,6 +14,12 @@ import categoryRoutes from "./routes/CategoryRoutes.js";
 dotenv.config();
 
 const app = express();
+
+/* =========================
+   FIX __dirname (ES MODULE)
+========================= */
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 /* =========================
    DATABASE
@@ -24,7 +33,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 /* =========================
-   CORS FIX (IMPORTANT)
+   CORS
 ========================= */
 app.use(
   cors({
@@ -38,7 +47,7 @@ app.use(
 );
 
 /* =========================
-   REQUEST LOGGER (MUST BE ABOVE ROUTES)
+   REQUEST LOGGER
 ========================= */
 app.use((req, res, next) => {
   console.log("➡️", req.method, req.url);
@@ -46,9 +55,11 @@ app.use((req, res, next) => {
 });
 
 /* =========================
-   STATIC FILES
+   STATIC FILES (OPTIONAL)
+   ⚠️ ONLY USE IF NOT USING CLOUDINARY
 ========================= */
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+// app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
 /* =========================
    ROUTES
 ========================= */
@@ -61,11 +72,11 @@ app.use("/api/categories", categoryRoutes);
    ROOT TEST
 ========================= */
 app.get("/", (req, res) => {
-  res.send("Server is running");
+  res.send("🚀 Server is running");
 });
 
 /* =========================
-   404 HANDLER (IMPORTANT)
+   404 HANDLER
 ========================= */
 app.use((req, res) => {
   res.status(404).json({
@@ -95,7 +106,9 @@ app.listen(PORT, () => {
   console.log(`🚀 Server running on ${PORT}`);
 });
 
-
+/* =========================
+   DEBUG CLOUDINARY
+========================= */
 console.log("CLOUDINARY:", {
   cloud: process.env.CLOUDINARY_CLOUD_NAME,
   key: process.env.CLOUDINARY_API_KEY,
