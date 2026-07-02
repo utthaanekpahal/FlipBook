@@ -26,7 +26,6 @@ export const getBooks = async (req, res) => {
 // =========================
 export const uploadBooks = async (req, res) => {
   try {
-    console.log("========== UPLOAD START ==========");
     console.log("BODY:", req.body);
     console.log("FILES:", req.files);
 
@@ -39,34 +38,17 @@ export const uploadBooks = async (req, res) => {
       type,
     } = req.body;
 
-    let pdfUrl = "";
-    let imageUrl = "";
-
-    // =========================
-    // PDF
-    // =========================
-    if (req.files?.file?.[0]) {
-      console.log("PDF FILE:", req.files.file[0]);
-
-      pdfUrl = req.files.file[0].path;
-
-      console.log("PDF URL:", pdfUrl);
-    } else {
-      console.log("❌ PDF NOT RECEIVED");
+    if (!req.files?.file?.[0]) {
+      return res.status(400).json({
+        success: false,
+        message: "PDF file missing",
+      });
     }
 
-    // =========================
-    // IMAGE
-    // =========================
-    if (req.files?.img?.[0]) {
-      console.log("IMAGE FILE:", req.files.img[0]);
-
-      imageUrl = req.files.img[0].path;
-
-      console.log("IMAGE URL:", imageUrl);
-    }
-
-    console.log("Creating Book Document...");
+    const pdfUrl = `/uploads/${req.files.file[0].filename}`;
+    const imageUrl = req.files?.img?.[0]
+      ? `/uploads/${req.files.img[0].filename}`
+      : "";
 
     const newBook = new Book({
       title,
@@ -79,31 +61,22 @@ export const uploadBooks = async (req, res) => {
       img: imageUrl,
     });
 
-    console.log("Saving Book...");
-
     const saved = await newBook.save();
-
-    console.log("✅ BOOK SAVED SUCCESSFULLY");
 
     return res.status(201).json({
       success: true,
-      message: "Book uploaded successfully",
       data: saved,
     });
 
   } catch (err) {
-    console.error("============== ERROR ==============");
     console.error(err);
-    console.error(err.stack);
 
     return res.status(500).json({
       success: false,
       message: err.message,
-      error: err.stack,
     });
   }
 };
-
 // =========================
 // UPDATE BOOK
 // =========================

@@ -12,84 +12,92 @@ dotenv.config();
 
 const app = express();
 
-// =========================
-// CORS
-// =========================
-const allowedOrigins = [
-  "http://localhost:5173",
-  "http://localhost:4173",
-   "https://flip-book-gxli.vercel.app",
-].filter(Boolean);
-const corsOptions = {
-  origin: function (origin, callback) {
-    if (!origin) return callback(null, true);
+/* =========================
+   DATABASE
+========================= */
+connectDB();
 
-    if (allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
-
-    return callback(new Error("Not allowed by CORS"));
-  },
-
-  credentials: true,
-
-  methods: [
-    "GET",
-    "POST",
-    "PUT",
-    "PATCH",
-    "DELETE",
-    "OPTIONS",
-  ],
-
-  allowedHeaders: [
-    "Content-Type",
-    "Authorization",
-  ],
-};
-
-app.use(cors(corsOptions));
-// Handle preflight requests
-// =========================
-// BODY PARSER
-// =========================
+/* =========================
+   BODY PARSER
+========================= */
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// =========================
-// STATIC FILES (UPLOADS)
-// =========================
+/* =========================
+   CORS FIX (IMPORTANT)
+========================= */
+app.use(
+  cors({
+    origin: [
+      "http://localhost:5173",
+      "http://localhost:4173",
+      "https://flip-book-gxli.vercel.app",
+    ],
+    credentials: true,
+  })
+);
 
-// 👇 THIS IS REQUIRED
+/* =========================
+   REQUEST LOGGER (MUST BE ABOVE ROUTES)
+========================= */
+app.use((req, res, next) => {
+  console.log("➡️", req.method, req.url);
+  next();
+});
+
+/* =========================
+   STATIC FILES
+========================= */
 app.use("/uploads", express.static("uploads"));
-app.set("trust proxy", 1);
-// =========================
-// DATABASE CONNECT
-// =========================
-connectDB();
 
-// =========================
-// ROUTES
-// =========================
+/* =========================
+   ROUTES
+========================= */
 app.use("/api/books", bookRoutes);
 app.use("/api/tickets", ticketRoutes);
 app.use("/api/visits", visitRoutes);
 app.use("/api/categories", categoryRoutes);
 
-// =========================
-// TEST ROUTE
-// =========================
+/* =========================
+   ROOT TEST
+========================= */
 app.get("/", (req, res) => {
-  res.send("Server is running ");
+  res.send("Server is running");
 });
 
-// =========================
-// START SERVER
-// =========================
+/* =========================
+   404 HANDLER (IMPORTANT)
+========================= */
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "Route not found",
+  });
+});
+
+/* =========================
+   GLOBAL ERROR HANDLER
+========================= */
+app.use((err, req, res, next) => {
+  console.error("🔥 ERROR:", err);
+
+  res.status(500).json({
+    success: false,
+    message: err.message || "Internal Server Error",
+  });
+});
+
+/* =========================
+   START SERVER
+========================= */
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-  console.log(`Server running on ${PORT}`);
+  console.log(`🚀 Server running on ${PORT}`);
 });
 
 
+console.log("CLOUDINARY:", {
+  cloud: process.env.CLOUDINARY_CLOUD_NAME,
+  key: process.env.CLOUDINARY_API_KEY,
+});
