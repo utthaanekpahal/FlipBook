@@ -1,58 +1,20 @@
 import multer from "multer";
 import { CloudinaryStorage } from "multer-storage-cloudinary";
-import cloudinary from "../config/Cloudinary.js";
+import cloudinary from "../config/cloudinary.js";
 
-// =========================
-// CLOUDINARY STORAGE CONFIG
-// =========================
 const storage = new CloudinaryStorage({
   cloudinary,
-
   params: async (req, file) => {
-    // =========================
-    // PDF FILE HANDLING
-    // =========================
-    if (file.mimetype === "application/pdf") {
-      return {
-        folder: "flipbook/pdfs",
-        resource_type: "raw", // IMPORTANT for PDFs
-        format: "pdf",
-        public_id: `${Date.now()}-${file.originalname.replace(/\s+/g, "-")}`,
-      };
-    }
+    const isPdf = file.mimetype === "application/pdf";
 
-    // =========================
-    // IMAGE FILE HANDLING
-    // =========================
     return {
-      folder: "flipbook/images",
-      resource_type: "image",
+      folder: isPdf ? "flipbook/pdfs" : "flipbook/images",
+      resource_type: isPdf ? "raw" : "image",
       public_id: `${Date.now()}-${file.originalname.replace(/\s+/g, "-")}`,
     };
   },
 });
 
-// =========================
-// MULTER EXPORT
-// =========================
-const upload = multer({
-  storage,
-
-  limits: {
-    fileSize: 50 * 1024 * 1024, // 50MB limit (safe for PDFs)
-  },
-
-  fileFilter: (req, file, cb) => {
-    // Allow only PDF + Images
-    if (
-      file.mimetype === "application/pdf" ||
-      file.mimetype.startsWith("image/")
-    ) {
-      cb(null, true);
-    } else {
-      cb(new Error("Only PDF and image files are allowed!"), false);
-    }
-  },
-});
+const upload = multer({ storage });
 
 export default upload;
