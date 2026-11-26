@@ -8,7 +8,7 @@ import useApiLoader from "../../hook/useApiLoader";
 
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
- const API = "https://flipbook-production-b71a.up.railway.app/api/books";;
+ const API = "http://localhost:3000/api/books";
  function PdfCover({ pdfUrl, title }) {
   const [cover, setCover] = useState("");
 
@@ -65,7 +65,7 @@ const Books = () => {
   const categories = [...new Set(books.map((b) => b.category).filter(Boolean))];
   const booksByCategory = {
   Navbodh: ["Buddy", "Little Lamp"],
-  Gyanbodh: ["Deep Dives", "Hearing Bee"],
+  Gyanbodh: ["Deep Dives", "Learning Bee"],
 };
   const totalBooks = books.length;
 const subjects = [...new Set(books.map((b) => b.subject).filter(Boolean))];
@@ -111,13 +111,10 @@ const handleUpdate = async () => {
     }
 
     const res = await execute(() =>
-  fetch(
-    `api/books/${editBook._id}`,
-    {
-      method: "PUT",
-      body: formData,
-    }
-  )
+fetch(`${API}/${editBook._id}`, {
+  method: "PUT",
+  body: formData,
+})
 );
 
     const data = await res.json();
@@ -178,7 +175,7 @@ useEffect(() => {
   const fetchBooks = async () => {
     try {
       const res = await execute(() =>
-        fetch("https://flipbook-production-b71a.up.railway.app/api/books")
+        fetch("http://localhost:3000/api/books")
       );
 
       const data = await res.json();
@@ -361,108 +358,240 @@ useEffect(() => {
   </div>
 
   {/* BOOK GRID */}
-  <div className="max-w-6xl mx-auto mt-14 mb-10">
+<div className="max-w-7xl mx-auto mt-16 mb-12">
 
-{loading ? (
-  <div className="flex justify-center py-20">
-    <div className="flex items-center gap-3 bg-white px-6 py-3 rounded-full shadow-md">
-      <div className="w-5 h-5 border-2 border-[#572C10]/20 border-t-[#572C10] rounded-full animate-spin"></div>
-      <span className="text-[#572C10] font-medium">
-        Loading Books...
-      </span>
+  {/* Loading */}
+  {loading ? (
+    <div className="flex justify-center py-24">
+      <div className="bg-white rounded-[30px] shadow-2xl px-12 py-10 flex flex-col items-center">
+
+        <div className="relative">
+          <div className="w-20 h-20 border-[7px] border-[#ead7c7] border-t-[#572C10] rounded-full animate-spin"></div>
+
+          <div className="absolute inset-0 flex items-center justify-center text-3xl animate-bounce">
+            📚
+          </div>
+        </div>
+
+        <p className="mt-6 text-2xl font-extrabold text-[#572C10]">
+          Loading Books...
+        </p>
+
+      </div>
     </div>
-  </div>
-) : filteredBooks.length > 0 ? (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
 
-        {filteredBooks.map((book) => (
-          <div
-            key={book._id}
-            className="group bg-white/80 backdrop-blur-md rounded-3xl overflow-hidden shadow-md hover:shadow-2xl hover:-translate-y-2 transition"
-          >
+  ) : filteredBooks.length > 0 ? (
 
-            {/* COVER */}
-            <div className="h-64 sm:h-72 overflow-hidden">
-              <PdfCover pdfUrl={book.fileUrl} title={book.title} />
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-10">
+
+      {filteredBooks.map((book) => (
+
+        <div
+          key={book._id}
+          className="
+          relative
+          overflow-hidden
+          rounded-[35px]
+          bg-white/90
+          backdrop-blur-xl
+          shadow-xl
+          border
+          border-white
+          transition-all
+          duration-500
+          hover:-translate-y-4
+          hover:shadow-[0_30px_70px_rgba(0,0,0,.18)]
+          group
+          "
+        >
+
+          {/* Floating Book Animation */}
+
+          <div className="absolute top-4 right-4 text-3xl group-hover:animate-bounce">
+            📖
+          </div>
+
+          {/* PDF Cover */}
+
+          <div className="relative h-80 overflow-hidden bg-[#f8f4ef]">
+
+            <div className="group-hover:scale-110 transition duration-700">
+
+              <PdfCover
+                pdfUrl={book.fileUrl}
+                title={book.title}
+              />
+
             </div>
 
-            {/* CONTENT */}
-            <div className="p-5">
+            {/* Overlay */}
 
-              <h2 className="text-xl font-bold text-[#572C10]">
-                {book.title}
-              </h2>
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
 
-              <p className="text-sm text-[#572C10]/80 font-semibold mt-1">
-                {book.author}
-              </p>
+            {/* Category */}
 
-              {/* TAGS */}
-              <div className="flex flex-wrap gap-2 mt-4">
+            <div className="absolute top-5 left-5">
 
-                <span className="bg-[#f3e7dd] text-[#572C10] text-xs font-bold px-3 py-1 rounded-full">
-                  {book.category}
-                </span>
+              <span className="px-5 py-2 rounded-full bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold shadow-lg">
+                {book.category}
+              </span>
 
-                <span className="bg-gray-100 text-gray-700 text-xs font-bold px-3 py-1 rounded-full">
+            </div>
+
+            {/* Type */}
+
+            <div className="absolute top-5 right-5">
+
+              <span className="px-5 py-2 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-bold shadow-lg">
+                {book.type}
+              </span>
+
+            </div>
+
+          </div>
+
+          {/* Content */}
+
+          <div className="p-7">
+
+            {/* Title */}
+
+            <h2 className="text-3xl font-black text-[#572C10] leading-tight mb-2">
+              {book.title}
+            </h2>
+
+            <p className="text-gray-500 line-clamp-2">
+              {book.description}
+            </p>
+
+            {/* Info Cards */}
+
+            <div className="grid grid-cols-2 gap-4 mt-7">
+
+              {/* Class */}
+
+              <div className="rounded-2xl bg-gradient-to-r from-blue-100 to-cyan-100 p-4 shadow">
+
+               
+
+                <p className="mt-1 text-xl font-bold text-blue-700">
+
                   {getBookClasses(book).length > 0
                     ? getBookClasses(book).join(", ")
                     : book.className}
-                </span>
 
-                <span className="bg-green-100 text-green-700 text-xs font-bold px-3 py-1 rounded-full">
-                  {book.subject}
-                </span>
-
-                <span className="bg-purple-100 text-purple-700 text-xs font-bold px-3 py-1 rounded-full">
-                  {book.type}
-                </span>
+                </p>
 
               </div>
 
-              <p className="text-sm text-[#572C10]/80 font-medium mt-3">
-                {book.description}
-              </p>
+              {/* Subject */}
 
-              {/* ACTIONS */}
-              <div className="flex justify-between mt-5 gap-3">
+              <div className="rounded-2xl bg-gradient-to-r from-green-100 to-emerald-100 p-4 shadow">
 
-                <button
-                  onClick={() => setEditBook(book)}
-                  className="flex-1 flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-xl shadow-md transition"
-                >
-                  <FaEdit />
-                  Edit
-                </button>
 
-                <button
-                  onClick={() => handleDelete(book._id)}
-                  className="flex-1 flex items-center justify-center gap-2 bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl shadow-md transition"
-                >
-                  <FaTrash />
-                  Delete
-                </button>
+                <p className=" text-sm font-bold text-green-700">
+                  {book.subject}
+                </p>
 
               </div>
 
             </div>
+
+            {/* Divider */}
+
+            <div className="my-7 h-[2px] bg-gradient-to-r from-transparent via-gray-300 to-transparent"></div>
+
+            {/* Buttons */}
+
+            <div className="flex gap-4">
+
+              <button
+                onClick={() => setEditBook(book)}
+                className="
+                flex-1
+                py-3
+                rounded-2xl
+                bg-gradient-to-r
+                from-blue-500
+                via-blue-600
+                to-indigo-600
+                text-white
+                font-bold
+                flex
+                justify-center
+                items-center
+                gap-2
+                hover:scale-105
+                transition-all
+                duration-300
+                shadow-lg
+                "
+              >
+                <FaEdit />
+                Edit
+              </button>
+
+              <button
+                onClick={() => handleDelete(book._id)}
+                className="
+                flex-1
+                py-3
+                rounded-2xl
+                bg-gradient-to-r
+                from-red-500
+                via-red-600
+                to-pink-600
+                text-white
+                font-bold
+                flex
+                justify-center
+                items-center
+                gap-2
+                hover:scale-105
+                transition-all
+                duration-300
+                shadow-lg
+                "
+              >
+                <FaTrash />
+                Delete
+              </button>
+
+            </div>
+
           </div>
-        ))}
 
-      </div>
+        </div>
 
-    ) : (
-      <div className="text-center mt-24">
-        <h2 className="text-2xl font-semibold text-[#572C10]">
+      ))}
+
+    </div>
+
+  ) : (
+
+    <div className="flex justify-center py-28">
+
+      <div className="bg-white rounded-[35px] shadow-2xl p-14 text-center max-w-lg">
+
+        <div className="text-8xl animate-bounce">
+          📚
+        </div>
+
+        <h2 className="mt-6 text-4xl font-black text-[#572C10]">
           No Books Found
         </h2>
-        <p className="text-[#572C10]/70 mt-2 font-medium">
-          Try changing filters or search text
-        </p>
-      </div>
-    )}
 
-  </div>
+        <p className="text-gray-500 mt-4 text-lg">
+          Try selecting another category or search keyword.
+        </p>
+
+      </div>
+
+    </div>
+
+  )}
+
+</div>
 
   {/* EDIT MODAL (UI ONLY IMPROVED) */}
   {editBook && (

@@ -39,7 +39,7 @@ const Category = () => {
   const fetchBooks = async () => {
     try {
       const res = await execute(() =>
-        axios.get("https://flipbook-production-b71a.up.railway.app/api/books")
+        axios.get("http://localhost:3000/api/books")
       );
 
       const books = res.data.data;

@@ -12,7 +12,7 @@ export const getBooks = async (req, res) => {
       data: books,
     });
   } catch (err) {
-    console.error(err);
+    console.error("GET BOOKS ERROR:", err);
 
     res.status(500).json({
       success: false,
@@ -22,11 +22,11 @@ export const getBooks = async (req, res) => {
 };
 
 // =========================
-// CREATE BOOK (UPLOAD PDF + IMAGE)
+// CREATE BOOK
+// PDF + IMAGE
 // =========================
 export const uploadBooks = async (req, res) => {
   try {
-    const protocol = req.protocol;
     const {
       title,
       description,
@@ -39,17 +39,30 @@ export const uploadBooks = async (req, res) => {
     let pdfUrl = "";
     let imageUrl = "";
 
-    // ✅ PDF FILE
+    // =========================
+    // PDF
+    // =========================
     if (req.files?.file?.[0]) {
-   
-pdfUrl = `${protocol}://${req.get("host")}/uploads/${req.files.file[0].filename}`;;
+      const filename = req.files.file[0].filename;
+
+      pdfUrl = `${req.protocol}://${req.get("host")}/uploads/${filename}`;
     }
 
-    // ✅ IMAGE FILE
+    // =========================
+    // IMAGE
+    // =========================
     if (req.files?.img?.[0]) {
-     `${protocol}://${req.get("host")}/uploads/${req.files.img[0].filename}`;
+      const filename = req.files.img[0].filename;
+
+      imageUrl = `${req.protocol}://${req.get("host")}/uploads/${filename}`;
     }
 
+    console.log("PDF URL:", pdfUrl);
+    console.log("IMAGE URL:", imageUrl);
+
+    // =========================
+    // CREATE BOOK
+    // =========================
     const newBook = new Book({
       title,
       description,
@@ -68,8 +81,9 @@ pdfUrl = `${protocol}://${req.get("host")}/uploads/${req.files.file[0].filename}
       message: "Book uploaded successfully",
       data: saved,
     });
+
   } catch (err) {
-    console.error(err);
+    console.error("UPLOAD BOOK ERROR:", err);
 
     res.status(500).json({
       success: false,
@@ -94,15 +108,33 @@ export const updateBooks = async (req, res) => {
       type: req.body.type,
     };
 
-    // ✅ IMAGE UPDATE (multer fields => req.files)
+    // =========================
+    // UPDATE IMAGE
+    // =========================
     if (req.files?.img?.[0]) {
+      const filename = req.files.img[0].filename;
+
       updateData.img =
-  `https://${req.get("host")}/uploads/${req.files.img[0].filename}`;;
+        `${req.protocol}://${req.get("host")}/uploads/${filename}`;
     }
 
-    const updated = await Book.findByIdAndUpdate(id, updateData, {
-      new: true,
-    });
+    // =========================
+    // UPDATE PDF
+    // =========================
+    if (req.files?.file?.[0]) {
+      const filename = req.files.file[0].filename;
+
+      updateData.fileUrl =
+        `${req.protocol}://${req.get("host")}/uploads/${filename}`;
+    }
+
+    const updated = await Book.findByIdAndUpdate(
+      id,
+      updateData,
+      {
+        new: true,
+      }
+    );
 
     if (!updated) {
       return res.status(404).json({
@@ -116,8 +148,9 @@ export const updateBooks = async (req, res) => {
       message: "Book updated successfully",
       data: updated,
     });
+
   } catch (err) {
-    console.error(err);
+    console.error("UPDATE BOOK ERROR:", err);
 
     res.status(500).json({
       success: false,
@@ -146,8 +179,9 @@ export const deleteBooks = async (req, res) => {
       success: true,
       message: "Book deleted successfully",
     });
+
   } catch (err) {
-    console.error(err);
+    console.error("DELETE BOOK ERROR:", err);
 
     res.status(500).json({
       success: false,

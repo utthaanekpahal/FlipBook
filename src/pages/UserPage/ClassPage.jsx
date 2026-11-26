@@ -49,7 +49,7 @@ const ClassPage = () => {
       try {
         setLoading(true);
 
-        const res = await axios.get("https://flipbook-production-b71a.up.railway.app/api/books");
+        const res = await axios.get("http://localhost:3000/api/books");
 
         const filtered = res.data.data.filter(
           (item) =>
@@ -109,14 +109,16 @@ const ClassPage = () => {
                 {mongoBooks.map((item) => (
                   <div
                     key={item._id}
-                    onClick={() =>
-                      navigate("/flipPage", {
-                        state: {
-                          title: item.title,
-                          pdf: item.fileUrl,
-                        },
-                      })
-                    }
+                   onClick={() => {
+  console.log("BOOK CLICKED:", item);
+
+  navigate("/FlipPage", {
+    state: {
+      title: item.title,
+      pdf: item.fileUrl,
+    },
+  });
+}}
                     className="
                       bg-white
                       rounded-3xl
@@ -141,7 +143,7 @@ const ClassPage = () => {
                    {/* CONTENT */}
 <div className="p-5 space-y-4">
 
-  {/* TOP 3 BOX ROW */}
+  
   <div className="grid grid-cols-2 gap-2">
 
    
@@ -172,7 +174,7 @@ const ClassPage = () => {
 
   {/* DESCRIPTION */}
   <div className="bg-gradient-to-r from-[#fff7f0] to-[#fff1e6] border border-[#f3d5c0] rounded-xl p-3">
-    <p className="text-2xl font-bold text-pink-700 leading-relaxed line-clamp-3">
+    <p className="text-xl font-bold text-[#572C10] leading-relaxed line-clamp-3">
       {item.description || "No description available"}
     </p>
   </div>

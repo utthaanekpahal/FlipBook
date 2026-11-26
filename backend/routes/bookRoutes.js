@@ -1,4 +1,5 @@
 import express from "express";
+
 import {
   getBooks,
   uploadBooks,
@@ -14,54 +15,55 @@ import {
   deleteAgent,
 } from "../controllers/SignupController.js";
 
-import uploadPdf from "../middleware/uploadPdf.js";
-import uploadImage from "../middleware/uploadImage.js";
+import upload from "../middleware/uploadImage.js";
 
 const router = express.Router();
 
-
 // =========================
-// UPLOAD BOOK (IMAGE + PDF BOTH SUPPORT)
+// UPLOAD BOOK
 // =========================
 router.post(
   "/upload",
-  uploadPdf.fields([
+  upload.fields([
     { name: "file", maxCount: 1 },
-    { name: "img", maxCount: 1 }
+    { name: "img", maxCount: 1 },
   ]),
   uploadBooks
 );
 
-
 // =========================
-// GET BOOKS
+// GET ALL BOOKS
 // =========================
 router.get("/", getBooks);
 
-
 // =========================
-// UPDATE BOOK (IMAGE ONLY)
+// UPDATE BOOK
 // =========================
 router.put(
   "/:id",
-  uploadImage.single("img"),
+  upload.fields([
+    { name: "file", maxCount: 1 },
+    { name: "img", maxCount: 1 },
+  ]),
   updateBooks
 );
-
 
 // =========================
 // DELETE BOOK
 // =========================
 router.delete("/:id", deleteBooks);
 
-
 // =========================
-// AUTH ROUTES
+// AGENT AUTH
 // =========================
 router.post("/agentsignup", agentsignup);
+
 router.post("/login", login);
+
 router.get("/agents", getAgents);
+
 router.put("/agents/:id", agentupdate);
+
 router.delete("/agents/:id", deleteAgent);
 
 export default router;

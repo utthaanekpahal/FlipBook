@@ -72,7 +72,7 @@ const Books = () => {
 
   const booksByCategory = {
     Navbodh: ["Buddy", "Little Champ"],
-    Gyanbodh: ["Deep Dives", "Hearing Bee"],
+    Gyanbodh: ["Deep Dives", "Learning Bee"],
   };
 
   // ================= FETCH BOOKS =================
@@ -80,7 +80,7 @@ const Books = () => {
     const fetchBooks = async () => {
       try {
         const res = await execute(() =>
-          fetch("https://flipbook-production-b71a.up.railway.app/api/books")
+          fetch("http://localhost:3000/api/books")
         );
 
         const data = await res.json();

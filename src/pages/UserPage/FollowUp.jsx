@@ -32,7 +32,7 @@ const FollowUp = () => {
     try {
       const res = await execute(() =>
         axios.get(
-          "https://flipbook-production-b71a.up.railway.app/api/visits"
+          "http://localhost:3000/api/visits"
         )
       );
 
@@ -91,7 +91,7 @@ const FollowUp = () => {
     try {
       await execute(() =>
         axios.delete(
-          `https://flipbook-production-b71a.up.railway.app/api/visits/${id}`
+          `http://localhost:3000/api/visits/${id}`
         )
       );
 
@@ -119,7 +119,7 @@ const FollowUp = () => {
     try {
       const res = await execute(() =>
         axios.put(
-          `https://flipbook-production-b71a.up.railway.app/api/visits/${editData._id}`,
+          `http://localhost:3000/api/visits/${editData._id}`,
           {
             schoolName: editData.schoolName,
             teacher: editData.teacher,

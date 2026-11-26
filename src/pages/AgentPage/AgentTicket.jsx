@@ -48,7 +48,7 @@ useEffect(() => {
   const fetchTickets = async () => {
     try {
       const res = await execute(()=> axios.get(
-        "https://flipbook-production-b71a.up.railway.app/api/tickets/all"
+        "http://localhost:3000/api/tickets/all"
       ))
       setAdminUpdates(res.data.tickets);
     } catch (error) {
@@ -79,7 +79,7 @@ useEffect(() => {
 
     try {
       const response = await execute(()=>  axios.post(
-        "https://flipbook-production-b71a.up.railway.app/api/tickets/create",
+        "http://localhost:3000/api/tickets/create",
         upload
       ))
 
@@ -113,7 +113,7 @@ useEffect(() => {
   const deleteUpdate = async (id) => {
     try {
       await axios.delete(
-        `https://flipbook-production-b71a.up.railway.app/api/tickets/delete/${id}`
+        `http://localhost:3000/api/tickets/delete/${id}`
       );
 
       setAdminUpdates((prev) =>

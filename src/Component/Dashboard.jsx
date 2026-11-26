@@ -74,7 +74,7 @@ useEffect(() => {
 const fetchAgents = async () => {
   try {
    const response = await agentLoader.execute(() =>
-      axios.get("https://flipbook-production-b71a.up.railway.app/api/books/agents")
+      axios.get("http://localhost:3000/api/books/agents")
     );
 
     setAgents(response.data.agents);
@@ -90,7 +90,7 @@ useEffect(()=>{
 const fetchTicket=async ()=>{
   try{
     const res = await ticketLoader.execute(() =>
-      axios.get("https://flipbook-production-b71a.up.railway.app/api/tickets/all")
+      axios.get("http://localhost:3000/api/tickets/all")
     );
 
     setTicketdata(res.data.tickets)
@@ -141,7 +141,7 @@ const updateagentchanges = async (id) => {
     setSaveLoading(true);
 
     await axios.put(
-      `https://flipbook-production-b71a.up.railway.app/api/books/agents/${id}`,
+      `http://localhost:3000/api/books/agents/${id}`,
       payload
     );
 
@@ -154,7 +154,7 @@ const updateagentchanges = async (id) => {
 };
 const deleteAgent = async (id) => {
   try {
-    await axios.delete(`https://flipbook-production-b71a.up.railway.app/api/books/agents/${id}`);
+    await axios.delete(`http://localhost:3000/api/books/agents/${id}`);
 
     // UI update without refresh
     setAgents((prev) => prev.filter((a) => a._id !== id));
@@ -174,7 +174,7 @@ const deleteAgent = async (id) => {
 const fetchBooks = async () => {
   try {
     const res = await axios.get(
-      "https://flipbook-production-b71a.up.railway.app/api/books"
+      "http://localhost:3000/api/books"
     );
 
     if (res.data.success) {
@@ -321,7 +321,7 @@ const fetchBooks = async () => {
 
   {books
     .slice() // avoid mutation
-    .reverse() // 🔥 newest books first (if backend pushes new at end)
+    
     .slice(0, 5)
     .map((book) => (
 
@@ -345,9 +345,8 @@ const fetchBooks = async () => {
             group-hover:-translate-y-1
           "
         >
-
-          <PdfCover
-  pdfUrl={book.file}
+<PdfCover
+  pdfUrl={book.fileUrl}
   title={book.title}
 />
 
