@@ -1,8 +1,10 @@
+
 import React, { useState, useEffect } from "react";
 import { FaThList, FaEye, FaBook } from "react-icons/fa";
 import { MdConfirmationNumber } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import API_BASE_URL from "../config/api";
 import * as pdfjsLib from "pdfjs-dist";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
@@ -10,46 +12,47 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
 
 const AgentDashboard = () => {
   function PdfCover({ pdfUrl, title }) {
-  const [cover, setCover] = useState("");
+    const [cover, setCover] = useState("");
 
-  useEffect(() => {
-    const loadCover = async () => {
-      try {
-        const pdf = await pdfjsLib.getDocument(pdfUrl).promise;
-        const page = await pdf.getPage(1);
+    useEffect(() => {
+      const loadCover = async () => {
+        try {
+          const pdf = await pdfjsLib.getDocument(pdfUrl).promise;
+          const page = await pdf.getPage(1);
 
-        const viewport = page.getViewport({ scale: 0.8 });
+          const viewport = page.getViewport({ scale: 0.8 });
 
-        const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
 
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
 
-        await page.render({
-          canvasContext: ctx,
-          viewport,
-        }).promise;
+          await page.render({
+            canvasContext: ctx,
+            viewport,
+          }).promise;
 
-        setCover(canvas.toDataURL("image/jpeg"));
-      } catch (err) {
-        console.log(err);
+          setCover(canvas.toDataURL("image/jpeg"));
+        } catch (err) {
+          console.log(err);
+        }
+      };
+
+      if (pdfUrl) {
+        loadCover();
       }
-    };
+    }, [pdfUrl]);
 
-    if (pdfUrl) {
-      loadCover();
-    }
-  }, [pdfUrl]);
+    return (
+      <img
+        src={cover || "/book1.jpg"}
+        alt={title}
+        className="w-full h-[220px] object-cover"
+      />
+    );
+  }
 
-  return (
-    <img
-      src={cover || "/book1.jpg"}
-      alt={title}
-      className="w-full h-[220px] object-cover"
-    />
-  );
-}
   const navigate = useNavigate();
 
   const agenttotalViews =
@@ -62,7 +65,7 @@ const AgentDashboard = () => {
   const ticketlength = async () => {
     try {
       const res = await axios.get(
-        "http://localhost:3000/api/tickets/all"
+        `${API_BASE_URL}/api/tickets/all`
       );
 
       setlengths(res.data.tickets);
@@ -75,7 +78,7 @@ const AgentDashboard = () => {
   const getBooks = async () => {
     try {
       const res = await axios.get(
-        "http://localhost:3000/api/books"
+        `${API_BASE_URL}/api/books`
       );
 
       if (res.data.success) {
@@ -112,107 +115,70 @@ const AgentDashboard = () => {
             </div>
 
             <div>
-
               <p className="text-xl font-bold text-black">
-
                 Total Books
-
               </p>
 
               <h2 className="text-xl font-bold text-[#572C10]">
-
                 {books.length}
-
               </h2>
-
-
             </div>
 
           </div>
 
           {/* Categories */}
-
           <div className="bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 p-5 flex items-center gap-4 border border-[#E8DCCF]">
 
             <div className="w-14 h-14 bg-[#FFDBB5] rounded-xl flex items-center justify-center">
-
               <FaThList className="text-2xl text-[#572C10]" />
-
             </div>
 
             <div>
-
               <p className="text-xl font-bold text-black">
-
                 Categories
-
               </p>
 
               <h2 className="text-xl font-bold text-[#572C10]">
-
                 2
-
               </h2>
-
-
             </div>
 
           </div>
 
           {/* Tickets */}
-
           <div className="bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 p-5 flex items-center gap-4 border border-[#E8DCCF]">
 
             <div className="w-14 h-14 bg-[#FFDBB5] rounded-xl flex items-center justify-center">
-
               <MdConfirmationNumber className="text-2xl text-[#572C10]" />
-
             </div>
 
             <div>
-
               <p className="text-xl font-bold text-black">
-
                 Ticket Raise
-
               </p>
 
               <h2 className="text-xl font-bold text-[#572C10]">
-
                 {lengths.length}
-
               </h2>
-
-             
-
             </div>
 
           </div>
 
           {/* Views */}
-
           <div className="bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 p-5 flex items-center gap-4 border border-[#E8DCCF]">
 
             <div className="w-14 h-14 bg-[#FFDBB5] rounded-xl flex items-center justify-center">
-
               <FaEye className="text-2xl text-[#572C10]" />
-
             </div>
 
             <div>
-
               <p className="text-xl font-bold text-black">
-
                 Total Views
-
               </p>
 
               <h2 className="text-xl font-bold text-[#572C10]">
-
                 {agenttotalViews}
-
               </h2>
-
             </div>
 
           </div>
@@ -220,13 +186,10 @@ const AgentDashboard = () => {
         </div>
 
         {/* Browse Category */}
-
         <div className="mx-4 md:mx-6 mb-6 bg-white rounded-2xl shadow-sm border border-[#E8DCCF] p-5">
 
           <h2 className="text-2xl font-bold text-black mb-6 text-center">
-
-             Category
-
+            Category
           </h2>
 
           <div className="flex justify-center items-center gap-10 sm:gap-16 flex-wrap">
@@ -250,13 +213,10 @@ const AgentDashboard = () => {
         </div>
 
         {/* Recent Added Books */}
-
         <div className="mx-4 md:mx-6 bg-white rounded-2xl shadow-sm border border-[#E8DCCF] p-5">
 
           <h2 className="text-xl font-bold text-[#572C10] mb-5 text-center">
-
             Recent Added Books
-
           </h2>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-5">
@@ -269,25 +229,23 @@ const AgentDashboard = () => {
                 className="cursor-pointer rounded-xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all bg-white"
               >
 
-               <PdfCover
-  pdfUrl={book.fileUrl}
-  title={book.title}
-/>
+                <PdfCover
+                  pdfUrl={book.fileUrl}
+                  title={book.title}
+                />
 
                 <div className="p-3">
 
                   <h3 className="font-bold text-center text-[#572C10]">
-
                     {book.title}
-
                   </h3>
+
                   <h2 className="font-bold text-blue-600 text-center">
                     {book.className}
                   </h2>
-                  <h3 className="font-bold text-[#572C10 ]  text-center">
 
+                  <h3 className="font-bold text-[#572C10 ] text-center">
                     {book.subject}
-
                   </h3>
 
                 </div>
