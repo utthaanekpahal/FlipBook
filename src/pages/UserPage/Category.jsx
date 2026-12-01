@@ -1,3 +1,4 @@
+import API_BASE_URL from "../../config/api";
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaBook } from "react-icons/fa";
@@ -39,7 +40,7 @@ const Category = () => {
   const fetchBooks = async () => {
     try {
       const res = await execute(() =>
-        axios.get("http://localhost:3000/api/books")
+        axios.get(`${API_BASE_URL}/api/books`)
       );
 
       const books = res.data.data;

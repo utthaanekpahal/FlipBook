@@ -1,3 +1,4 @@
+import API_BASE_URL from "../../config/api";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useApiLoader from "../../hook/useApiLoader";
@@ -80,7 +81,7 @@ const Books = () => {
     const fetchBooks = async () => {
       try {
         const res = await execute(() =>
-          fetch("http://localhost:3000/api/books")
+          fetch(`${API_BASE_URL}/api/books`)
         );
 
         const data = await res.json();

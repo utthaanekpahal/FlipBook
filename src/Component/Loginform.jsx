@@ -1,3 +1,4 @@
+import API_BASE_URL from "../config/api";
 import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { FaUser, FaLock, FaFacebook } from "react-icons/fa";
@@ -54,7 +55,7 @@ export default function Login() {
 
   try {
     const response = await execute(() => axios.post(
-      "http://localhost:3000/api/books/login",
+      `${API_BASE_URL}/api/books/login`,
       {
         username: data.username,
         password: data.password,

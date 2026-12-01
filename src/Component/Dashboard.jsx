@@ -1,3 +1,4 @@
+import API_BASE_URL from "../config/api";
 import React, { useActionState, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import { FaThList, FaUserTie } from "react-icons/fa";
@@ -74,7 +75,7 @@ useEffect(() => {
 const fetchAgents = async () => {
   try {
    const response = await agentLoader.execute(() =>
-      axios.get("http://localhost:3000/api/books/agents")
+      axios.get(`${API_BASE_URL}/api/books/agents`)
     );
 
     setAgents(response.data.agents);
@@ -90,7 +91,7 @@ useEffect(()=>{
 const fetchTicket=async ()=>{
   try{
     const res = await ticketLoader.execute(() =>
-      axios.get("http://localhost:3000/api/tickets/all")
+      axios.get(`${API_BASE_URL}/api/tickets/all`)
     );
 
     setTicketdata(res.data.tickets)
@@ -141,7 +142,7 @@ const updateagentchanges = async (id) => {
     setSaveLoading(true);
 
     await axios.put(
-      `http://localhost:3000/api/books/agents/${id}`,
+      `${API_BASE_URL}/api/books/agents/${id}`,
       payload
     );
 
@@ -154,7 +155,7 @@ const updateagentchanges = async (id) => {
 };
 const deleteAgent = async (id) => {
   try {
-    await axios.delete(`http://localhost:3000/api/books/agents/${id}`);
+    await axios.delete(`${API_BASE_URL}/api/books/agents/${id}`);
 
     // UI update without refresh
     setAgents((prev) => prev.filter((a) => a._id !== id));
@@ -174,7 +175,7 @@ const deleteAgent = async (id) => {
 const fetchBooks = async () => {
   try {
     const res = await axios.get(
-      "http://localhost:3000/api/books"
+      `${API_BASE_URL}/api/books`
     );
 
     if (res.data.success) {

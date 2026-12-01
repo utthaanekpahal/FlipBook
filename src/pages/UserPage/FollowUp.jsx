@@ -1,3 +1,4 @@
+import API_BASE_URL from "../../config/api";
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { FaTrash, FaEdit } from "react-icons/fa";
@@ -32,7 +33,7 @@ const FollowUp = () => {
     try {
       const res = await execute(() =>
         axios.get(
-          "http://localhost:3000/api/visits"
+          `${API_BASE_URL}/api/visits`
         )
       );
 
@@ -91,7 +92,7 @@ const FollowUp = () => {
     try {
       await execute(() =>
         axios.delete(
-          `http://localhost:3000/api/visits/${id}`
+          `${API_BASE_URL}/api/visits/${id}`
         )
       );
 
@@ -119,7 +120,7 @@ const FollowUp = () => {
     try {
       const res = await execute(() =>
         axios.put(
-          `http://localhost:3000/api/visits/${editData._id}`,
+          `${API_BASE_URL}/api/visits/${editData._id}`,
           {
             schoolName: editData.schoolName,
             teacher: editData.teacher,

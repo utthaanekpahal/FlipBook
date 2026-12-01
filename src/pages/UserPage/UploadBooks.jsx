@@ -1,3 +1,4 @@
+import API_BASE_URL from "../../config/api";
 import React, { useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { useNavigate } from "react-router-dom";
@@ -65,7 +66,7 @@ const [subject, setSubject] = useState("");
 
   const res = await execute(() =>
       axios.post(
-        "http://localhost:3000/api/books/upload",
+        `${API_BASE_URL}/api/books/upload`,
         formData
       )
     );

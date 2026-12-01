@@ -1,3 +1,4 @@
+import API_BASE_URL from "../config/api";
 import React, { useState } from "react";
 import bgimg from "../assets/imges/bgimg.PNG";
 import { useNavigate } from "react-router-dom";
@@ -147,7 +148,7 @@ const Agentlogin = () => {
       setLoading(true);
 
       const response = await axios.post(
-        "http://localhost:3000/api/agentsignup",
+        `${API_BASE_URL}/api/agentsignup`,
         {
           agentname: infodata.agentname.trim(),
           email: infodata.email.trim(),

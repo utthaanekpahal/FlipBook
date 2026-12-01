@@ -1,3 +1,4 @@
+import API_BASE_URL from "../../config/api";
 import React, { useState } from "react";
 import axios from "axios";
 import {
@@ -187,7 +188,7 @@ const startListening = () => {
     data.append("photo", photo);
 
     const res = await axios.post(
-      "http://localhost:3000/api/visits/create",
+      `${API_BASE_URL}/api/visits/create`,
       data
     );
 

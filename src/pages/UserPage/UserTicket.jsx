@@ -1,3 +1,4 @@
+import API_BASE_URL from "../../config/api";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -46,7 +47,7 @@ const [submitLoading, setSubmitLoading] = useState(false);
     setLoading(true);
 
     const res = await axios.get(
-      "http://localhost:3000/api/tickets/all"
+      `${API_BASE_URL}/api/tickets/all`
     );
 
     setAdminUpdates(res.data.tickets);
@@ -67,7 +68,7 @@ const [submitLoading, setSubmitLoading] = useState(false);
     setSubmitLoading(true);
 
     await axios.put(
-      `http://localhost:3000/api/tickets/reply/${selectedTicket._id}`,
+      `${API_BASE_URL}/api/tickets/reply/${selectedTicket._id}`,
       {
         status: replyData.status,
         message: replyData.message,
@@ -97,7 +98,7 @@ const [submitLoading, setSubmitLoading] = useState(false);
   const deleteUpdate = async (id) => {
     try {
       await axios.delete(
-        `http://localhost:3000/api/tickets/delete/${id}`
+        `${API_BASE_URL}/api/tickets/delete/${id}`
       );
 
       setAdminUpdates((prev) =>

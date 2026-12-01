@@ -1,3 +1,4 @@
+import API_BASE_URL from "../../config/api";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -8,7 +9,7 @@ const ViewMoreBooks = () => {
   useEffect(() => {
     const fetchBooks = async () => {
       try {
-        const res = await fetch("http://localhost:3000/api/books");
+        const res = await fetch(`${API_BASE_URL}/api/books`);
         const data = await res.json();
         setBooks(data.data);
       } catch (error) {

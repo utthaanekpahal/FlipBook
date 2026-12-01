@@ -1,3 +1,4 @@
+import API_BASE_URL from "../../config/api";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -48,7 +49,7 @@ useEffect(() => {
   const fetchTickets = async () => {
     try {
       const res = await execute(()=> axios.get(
-        "http://localhost:3000/api/tickets/all"
+        `${API_BASE_URL}/api/tickets/all`
       ))
       setAdminUpdates(res.data.tickets);
     } catch (error) {
@@ -79,7 +80,7 @@ useEffect(() => {
 
     try {
       const response = await execute(()=>  axios.post(
-        "http://localhost:3000/api/tickets/create",
+        `${API_BASE_URL}/api/tickets/create`,
         upload
       ))
 
@@ -113,7 +114,7 @@ useEffect(() => {
   const deleteUpdate = async (id) => {
     try {
       await axios.delete(
-        `http://localhost:3000/api/tickets/delete/${id}`
+        `${API_BASE_URL}/api/tickets/delete/${id}`
       );
 
       setAdminUpdates((prev) =>

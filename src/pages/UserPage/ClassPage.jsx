@@ -1,3 +1,4 @@
+import API_BASE_URL from "../../config/api";
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -49,7 +50,7 @@ const ClassPage = () => {
       try {
         setLoading(true);
 
-        const res = await axios.get("http://localhost:3000/api/books");
+        const res = await axios.get(`${API_BASE_URL}/api/books`);
 
         const filtered = res.data.data.filter(
           (item) =>
