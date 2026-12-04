@@ -311,7 +311,7 @@ const fetchBooks = async () => {
       <h2 className="text-xl font-bold text-[#572C10]">
         Recent Books
       </h2>
-      <p className="text-sm text-[#572C10] mt-1">
+      <p className="text-lg text-[#572C10] mt-1">
         Latest books added to your library
       </p>
     </div>
@@ -329,7 +329,11 @@ const fetchBooks = async () => {
       <div
         key={book._id}
         className="group cursor-pointer"
-        onClick={() => navigate("/FlipPage")}
+       onClick={() =>
+  navigate("/FlipPage", {
+    state: { book }
+  })
+}
       >
 
         {/* Book Cover */}

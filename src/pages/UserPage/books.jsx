@@ -490,7 +490,7 @@ useEffect(() => {
               <div className="rounded-2xl bg-gradient-to-r from-green-100 to-emerald-100 p-4 shadow">
 
 
-                <p className=" text-sm font-bold text-green-700">
+                <p className=" text-lg font-bold text-green-700">
                   {book.subject}
                 </p>
 

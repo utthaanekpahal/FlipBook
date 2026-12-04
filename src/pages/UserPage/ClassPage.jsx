@@ -45,39 +45,71 @@ const ClassPage = () => {
   const [covers, setCovers] = useState({});
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchBooks = async () => {
-      try {
-        setLoading(true);
+ 
+useEffect(() => {
+  let cancelled = false;
 
-        const res = await axios.get(`${API_BASE_URL}/api/books`);
+  const fetchBooks = async () => {
+    try {
+      setLoading(true);
 
-        const filtered = res.data.data.filter(
-          (item) =>
-            item.category === category &&
-            item.className === className
-        );
+      const res = await axios.get(`${API_BASE_URL}/api/books`);
 
-        setMongoBooks(filtered);
+      const filtered = res.data.data.filter(
+        (item) =>
+          item.category === category &&
+          item.className === className
+      );
 
-        // generate covers
-        const coverMap = {};
-        for (let book of filtered) {
-          if (book.fileUrl) {
-            coverMap[book._id] = await getPdfCover(book.fileUrl);
-          }
+      if (cancelled) return;
+
+      // Show books immediately
+      setMongoBooks(filtered);
+      setLoading(false);
+
+      // Generate PDF covers in background
+      for (const book of filtered) {
+        if (cancelled) return;
+
+        if (book.coverImage) {
+          setCovers((prev) => ({
+            ...prev,
+            [book._id]: book.coverImage,
+          }));
+          continue;
         }
 
-        setCovers(coverMap);
-      } catch (error) {
-        console.log(error);
-      } finally {
+        if (book.fileUrl) {
+          const cover = await getPdfCover(book.fileUrl);
+
+          if (cancelled) return;
+
+          setCovers((prev) => ({
+            ...prev,
+            [book._id]: cover,
+          }));
+        }
+      }
+
+    } catch (error) {
+      console.log(error);
+    } finally {
+      if (!cancelled) {
         setLoading(false);
       }
-    };
+    }
+  };
 
-    if (category && className) fetchBooks();
-  }, [category, className]);
+  if (category && className) {
+    fetchBooks();
+  }
+
+  return () => {
+    cancelled = true;
+  };
+
+}, [category, className]);
+
 
   return (
  <div className="min-h-screen lg:ml-[35px] rounded-xl bg-gradient-to-br from-[#fff7f0] via-[#fffaf5] to-[#f7efe7] px-4 py-10">
@@ -113,12 +145,11 @@ const ClassPage = () => {
                    onClick={() => {
   console.log("BOOK CLICKED:", item);
 
-  navigate("/FlipPage", {
-    state: {
-      title: item.title,
-      pdf: item.fileUrl,
-    },
-  });
+ navigate("/FlipPage", {
+  state: {
+    book: item,
+  },
+});
 }}
                     className="
                       bg-white

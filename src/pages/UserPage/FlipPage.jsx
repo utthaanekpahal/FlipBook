@@ -12,11 +12,12 @@ function FlipPage() {
   const navigate = useNavigate();
   const { loading, execute } = useApiLoader();
 
-  const { pdf } = location.state || {};
+const selectedBook = location.state?.book;
+const pdf = selectedBook?.fileUrl;
 
   const [pages, setPages] = useState([]);
   const [currentPage, setCurrentPage] = useState(0);
-
+const [totalPageCount, setTotalPageCount] = useState(0);
   const bookRef = useRef(null);
   const containerRef = useRef(null);
   const flipSoundRef = useRef(null);
@@ -102,44 +103,69 @@ function FlipPage() {
     };
   }, [pdf]);
 
-  const loadPDF = async () => {
-    try {
-      await execute(async () => {
-        const pdfDoc = await pdfjsLib.getDocument(pdf).promise;
-        const totalPages = Math.min(pdfDoc.numPages, 30);
+   const renderPDFPage = async (pdfDoc, pageNumber) => {
+    const page = await pdfDoc.getPage(pageNumber);
+    const viewport = page.getViewport({ scale: 1.2 });
 
-        if (totalPages < 2) {
-          alert("PDF must have at least 2 pages");
-          return;
-        }
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
 
-        const tempPages = [];
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
 
-        for (let i = 1; i <= totalPages; i++) {
-          const page = await pdfDoc.getPage(i);
-          const viewport = page.getViewport({ scale: 1.2 });
+    await page.render({
+      canvasContext: context,
+      viewport,
+    }).promise;
 
-          const canvas = document.createElement("canvas");
-          const context = canvas.getContext("2d");
-
-          canvas.width = viewport.width;
-          canvas.height = viewport.height;
-
-          await page.render({
-            canvasContext: context,
-            viewport,
-          }).promise;
-
-          tempPages.push(canvas.toDataURL("image/webp", 0.9));
-        }
-
-        setPages(tempPages);
-      });
-    } catch (err) {
-      console.log(err);
-      alert("Unable to load PDF");
-    }
+    return canvas.toDataURL("image/webp", 0.9);
   };
+
+ 
+const loadPDF = async () => {
+  let pdfDoc;
+
+  try {
+    pdfDoc = await pdfjsLib.getDocument({
+      url: pdf,
+      rangeChunkSize: 65536,
+    }).promise;
+
+    const total = Math.min(pdfDoc.numPages, 30);
+
+    if (total < 2) {
+      throw new Error("PDF must have at least 2 pages");
+    }
+
+    // Immediately create all page placeholders
+    setTotalPageCount(total);
+    setPages(Array(total).fill(null));
+
+    // Render first page immediately
+    const firstPage = await renderPDFPage(pdfDoc, 1);
+
+    setPages((prev) => {
+      const updated = [...prev];
+      updated[0] = firstPage;
+      return updated;
+    });
+
+    // Render remaining pages in background
+    for (let i = 2; i <= total; i++) {
+      const pageImage = await renderPDFPage(pdfDoc, i);
+
+      setPages((prev) => {
+        const updated = [...prev];
+        updated[i - 1] = pageImage;
+        return updated;
+      });
+    }
+
+  } catch (err) {
+    console.error("PDF Loading Error:", err);
+    alert("Unable to load PDF: " + err.message);
+  }
+};
 
   const playFlipSound = () => {
     if (flipSoundRef.current) {
@@ -151,7 +177,7 @@ function FlipPage() {
   const flipPrev = () => bookRef.current?.pageFlip()?.flipPrev();
   const flipNext = () => bookRef.current?.pageFlip()?.flipNext();
 
-  const totalPages = pages.length;
+  const totalPages = totalPageCount;
 
   const progress =
     totalPages > 0
@@ -179,17 +205,17 @@ function FlipPage() {
       ref={containerRef}
       className="lg:h-[82.5vh] sm:h-[75vh] h-[75vh] flex flex-col lg:ml-[30px] rounded-xl overflow-hidden bg-gradient-to-br from-[#fff7f0] via-[#fffaf5] to-[#f7efe7]"
     >
-      {loading ? (
-        <div className="flex justify-center lg:mt-[12%] sm:mt-[43%] mt-[37%] py-20">
-          <div className="flex items-center gap-3 bg-white px-6 py-3 rounded-full shadow-md">
-            <div className="w-5 h-5 border-2 border-[#572C10]/20 border-t-[#572C10] rounded-full animate-spin"></div>
-            <span className="text-[#572C10] font-medium">
-              Loading Book...
-            </span>
-          </div>
-        </div>
-      ) : (
-        <>
+    {loading ? (
+  <div className="flex justify-center lg:mt-[12%] sm:mt-[43%] mt-[37%] py-20">
+    <div className="flex items-center gap-3 bg-white px-6 py-3 rounded-full shadow-md">
+      <div className="w-5 h-5 border-2 border-[#572C10]/20 border-t-[#572C10] rounded-full animate-spin"></div>
+      <span className="text-[#572C10] font-medium">
+        Loading Book...
+      </span>
+    </div>
+  </div>
+) : (
+  <>
           {pages.length > 0 && (
             <div className="px-4 sm:px-6 pt-3">
               <div className="flex justify-between text-xs text-[#3b2414] mb-1">
@@ -245,7 +271,7 @@ function FlipPage() {
   swipeDistance={25}
 
   // 🔥 IMPORTANT FIX
-  disableFlipByClick={true}
+  disableFlipByClick={false}
   clickEventForward={false}
 
   startPage={0}
@@ -255,24 +281,30 @@ function FlipPage() {
   }}
   onFlip={(e) => setCurrentPage(e.data)}
 >
-                  {pages.map((page, index) => (
-                    <div
-                      key={index}
-                      className="bg-white flex items-center justify-center border border-[#eadfd3] overflow-hidden"
-                    >
-                      <img
-                        src={page}
-                        alt={`Page ${index + 1}`}
-                        draggable={false}
-                        style={{
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "contain",
-                          pointerEvents: "none",
-                        }}
-                      />
-                    </div>
-                  ))}
+               {Array.from({ length: totalPageCount }, (_, index) => (
+  <div
+    key={index}
+    className="bg-white flex items-center justify-center border border-[#eadfd3] overflow-hidden"
+  >
+    {pages[index] ? (
+      <img
+        src={pages[index]}
+        alt={`Page ${index + 1}`}
+        draggable={false}
+        style={{
+          width: "100%",
+          height: "100%",
+          objectFit: "contain",
+          pointerEvents: "none",
+        }}
+      />
+    ) : (
+      <span className="text-sm text-gray-400">
+        Loading page...
+      </span>
+    )}
+  </div>
+))}
                 </HTMLFlipBook>
               )}
             </div>
@@ -299,7 +331,10 @@ function FlipPage() {
                 Back
               </button>
 
-              <button onClick={flipNext} disabled={currentPage >= pages.length - 1} className="px-5 py-2 rounded-xl text-sm font-semibold bg-[#99582A] text-white">
+              <button onClick={flipNext} disabled={
+  currentPage >= totalPages - 1 ||
+  !pages[currentPage + 1]
+} className="px-5 py-2 rounded-xl text-sm font-semibold bg-[#99582A] text-white">
                 Next ➡
               </button>
             </div>

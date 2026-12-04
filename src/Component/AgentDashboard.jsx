@@ -11,47 +11,79 @@ import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
 
 const AgentDashboard = () => {
-  function PdfCover({ pdfUrl, title }) {
-    const [cover, setCover] = useState("");
+ function PdfCover({ pdfUrl, title }) {
+  const [cover, setCover] = useState("");
 
-    useEffect(() => {
-      const loadCover = async () => {
-        try {
-          const pdf = await pdfjsLib.getDocument(pdfUrl).promise;
-          const page = await pdf.getPage(1);
+  useEffect(() => {
+    let cancelled = false;
+    let loadingTask;
 
-          const viewport = page.getViewport({ scale: 0.8 });
+    const loadCover = async () => {
+      if (!pdfUrl) return;
 
-          const canvas = document.createElement("canvas");
-          const ctx = canvas.getContext("2d");
+      try {
+        loadingTask = pdfjsLib.getDocument({
+          url: pdfUrl,
+          rangeChunkSize: 65536,
+          disableStream: true,
+          disableAutoFetch: true,
+        });
 
-          canvas.width = viewport.width;
-          canvas.height = viewport.height;
+        const pdf = await loadingTask.promise;
 
-          await page.render({
-            canvasContext: ctx,
-            viewport,
-          }).promise;
+        if (cancelled) return;
 
-          setCover(canvas.toDataURL("image/jpeg"));
-        } catch (err) {
-          console.log(err);
+        const page = await pdf.getPage(1);
+        const viewport = page.getViewport({ scale: 0.5 });
+
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+
+        await page.render({
+          canvasContext: ctx,
+          viewport,
+        }).promise;
+
+        if (!cancelled) {
+          setCover(canvas.toDataURL("image/jpeg", 0.65));
         }
-      };
 
-      if (pdfUrl) {
-        loadCover();
+        canvas.width = 0;
+        canvas.height = 0;
+        page.cleanup();
+
+      } catch (err) {
+        if (!cancelled) {
+          console.log("Cover loading error:", err);
+        }
+      } finally {
+        if (loadingTask) {
+          await loadingTask.destroy();
+        }
       }
-    }, [pdfUrl]);
+    };
 
-    return (
-      <img
-        src={cover || "/book1.jpg"}
-        alt={title}
-        className="w-full h-[220px] object-cover"
-      />
-    );
-  }
+    loadCover();
+
+    return () => {
+      cancelled = true;
+      loadingTask?.destroy();
+    };
+  }, [pdfUrl]);
+
+  return (
+    <img
+      src={cover || "/book1.jpg"}
+      alt={title}
+      loading="lazy"
+      decoding="async"
+      className="w-full h-[220px] object-cover"
+    />
+  );
+}
 
   const navigate = useNavigate();
 
@@ -74,26 +106,25 @@ const AgentDashboard = () => {
     }
   };
 
-  // Books
-  const getBooks = async () => {
-    try {
-      const res = await axios.get(
-        `${API_BASE_URL}/api/books`
+const getBooks = async () => {
+  try {
+    const res = await axios.get(
+      `${API_BASE_URL}/api/books`
+    );
+
+    if (res.data.success) {
+      const sortedBooks = [...res.data.data].sort(
+        (a, b) =>
+          new Date(b.createdAt) -
+          new Date(a.createdAt)
       );
 
-      if (res.data.success) {
-        const sortedBooks = res.data.data.sort(
-          (a, b) =>
-            new Date(b.createdAt) -
-            new Date(a.createdAt)
-        );
-
-        setBooks(sortedBooks);
-      }
-    } catch (error) {
-      console.log("Error fetching books", error);
+      setBooks(sortedBooks);
     }
-  };
+  } catch (error) {
+    console.log("Error fetching books", error);
+  }
+};
 
   useEffect(() => {
     ticketlength();
@@ -222,38 +253,39 @@ const AgentDashboard = () => {
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-5">
 
             {books.slice(0, 5).map((book) => (
+  <div
+    key={book._id}
+    onClick={() =>
+      navigate("/agent/flippage", {
+        state: {
+          book: book,
+          pdf: book.fileUrl,
+          title: book.title,
+        },
+      })
+    }
+    className="cursor-pointer rounded-xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all bg-white"
+  >
+    <PdfCover
+      pdfUrl={book.fileUrl}
+      title={book.title}
+    />
 
-              <div
-                key={book._id}
-                onClick={() => navigate("/FlipPage")}
-                className="cursor-pointer rounded-xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all bg-white"
-              >
+    <div className="p-3">
+      <h3 className="font-bold text-center text-[#572C10]">
+        {book.title}
+      </h3>
 
-                <PdfCover
-                  pdfUrl={book.fileUrl}
-                  title={book.title}
-                />
+      <h2 className="font-bold text-blue-600 text-center">
+        {book.className}
+      </h2>
 
-                <div className="p-3">
-
-                  <h3 className="font-bold text-center text-[#572C10]">
-                    {book.title}
-                  </h3>
-
-                  <h2 className="font-bold text-blue-600 text-center">
-                    {book.className}
-                  </h2>
-
-                  <h3 className="font-bold text-[#572C10 ] text-center">
-                    {book.subject}
-                  </h3>
-
-                </div>
-
-              </div>
-
-            ))}
-
+      <h3 className="font-bold text-[#572C10] text-center">
+        {book.subject}
+      </h3>
+    </div>
+  </div>
+))}
           </div>
 
         </div>
